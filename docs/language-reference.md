@@ -94,8 +94,7 @@ qed 'before() | echo "---"'               # prepend to start of stream
 ### `from(pattern, nth?, on_error?)`
 
 Selects from the matching line to the end of the stream.
-Append `+` to the pattern to make the boundary inclusive
-(include the matching line in the region).
+Append `+` to the pattern to make the boundary inclusive (include the matching line in the region).
 
 | Parameter  | Type                       | Default         | Description                   |
 | ---------- | -------------------------- | --------------- | ----------------------------- |
@@ -427,8 +426,7 @@ qed 'at("source") | qed:move(after:"target")'
 
 ### `qed:file()`
 
-Materializes the selected region to a temp file and injects its path as `${QED_FILE}`
-into the downstream command's environment.
+Materializes the selected region to a temp file and injects its path as `${QED_FILE}` into the downstream command's environment.
 Used when a command requires a seekable file rather than stdin.
 No parameters.
 
@@ -452,8 +450,7 @@ qed 'at(/FORBIDDEN/) | qed:fail()'   # abort
 
 Debugging aids.
 `qed:debug:count()` emits the match count to stderr.
-`qed:debug:print()` echoes the selected region to stderr
-while passing it through unchanged.
+`qed:debug:print()` echoes the selected region to stderr while passing it through unchanged.
 Neither takes parameters.
 
 ---
@@ -461,8 +458,7 @@ Neither takes parameters.
 ## Generation Processors
 
 Generation processors ignore stdin and produce output from their parameters.
-They compose with `qed:replace()` for placeholder substitution
-and with `after`/`before` for direct insertion.
+They compose with `qed:replace()` for placeholder substitution and with `after`/`before` for direct insertion.
 
 ### `qed:uuid(version?, namespace?, name?)`
 
@@ -788,8 +784,8 @@ before(func_start) |
 
 ## `$EDITOR` Integration
 
-`qed` can serve as `$EDITOR` for programs that open a file for non-interactive
-transformation — `git`, `cron`, `kubectl`, `mutt`, and others.
+`qed` can serve as `$EDITOR` for programs that open a file for non-interactive transformation —
+`git`, `cron`, `kubectl`, `mutt`, and others.
 
 **Git commit message cleanup:**
 

@@ -1,8 +1,7 @@
 # `qed` Rust Conventions
 
 Codebase-specific Rust patterns and conventions for `qed`.
-Covers the idioms that appear repeatedly across the codebase so they are
-consistent from the first file.
+Covers the idioms that appear repeatedly across the codebase so they are consistent from the first file.
 
 ---
 
@@ -11,8 +10,7 @@ consistent from the first file.
 ### The `?` operator
 
 `?` is Rust's primary error propagation mechanism.
-In a function that returns `Result<T, E>`, appending `?` to a fallible
-call either unwraps the `Ok` value or returns the `Err` early.
+In a function that returns `Result<T, E>`, appending `?` to a fallible call either unwraps the `Ok` value or returns the `Err` early.
 
 ```rust
 // Without ?
@@ -31,16 +29,13 @@ fn parse(source: &str) -> Result<Program, ParseError> {
 }
 ```
 
-`?` also calls `.into()` on the error, so it automatically converts
-between compatible error types.
-This is why a function can use `?` on calls that return different error
-types as long as those types both implement `Into<YourErrorType>`.
+`?` also calls `.into()` on the error, so it automatically converts between compatible error types.
+This is why a function can use `?` on calls that return different error types as long as those types both implement `Into<YourErrorType>`.
 
 ### Collecting errors before returning
 
 The compilation pass collects all errors rather than failing on the first.
-This pattern uses a `Vec<CompileError>` accumulator alongside sentinel
-values that let compilation continue past a bad node.
+This pattern uses a `Vec<CompileError>` accumulator alongside sentinel values that let compilation continue past a bad node.
 
 ```rust
 fn compile(program: Program) -> Result<Script, Vec<CompileError>> {
@@ -92,8 +87,7 @@ Use the minimum visibility needed.
 | `pub(crate)` | Anywhere in `qed-core` |
 | `pub` | Public API — accessible from `qed` binary and `qed-tests` |
 
-Use `pub` only on types and functions that are part of `qed-core`'s
-intentional public surface.
+Use `pub` only on types and functions that are part of `qed-core`'s intentional public surface.
 Use `pub(crate)` for things that cross module boundaries internally.
 Leave everything else private.
 
@@ -130,8 +124,8 @@ Prefer full words: `selector` not `sel`, `processor` not `proc`.
 ## The Newtype Pattern
 
 `StatementId` and `SelectorId` are newtypes — wrapper structs around `usize`.
-They exist to prevent accidentally passing a `StatementId` where a `SelectorId`
-is expected, which would be a silent logic error if both were bare `usize`.
+They exist to prevent accidentally passing a `StatementId` where a `SelectorId` is expected,
+which would be a silent logic error if both were bare `usize`.
 
 ```rust
 struct StatementId(usize);
@@ -153,8 +147,7 @@ read it as a typed wrapper, not a data container.
 ## Trait Objects (`Box<dyn Trait>`)
 
 `Box<dyn Processor>` is how the codebase stores processors polymorphically.
-`dyn Trait` is a trait object — a pointer to a value whose concrete type is
-not known at compile time, plus a vtable for dynamic dispatch.
+`dyn Trait` is a trait object — a pointer to a value whose concrete type is not known at compile time, plus a vtable for dynamic dispatch.
 `Box` owns the allocation.
 
 ```rust
@@ -181,8 +174,7 @@ The `Box` wrapping happens at the callsite in the compilation pass.
 
 ## `Spanned<T>`
 
-Every AST node is wrapped in `Spanned<T>`, which pairs the node with its
-source location for use in diagnostic messages.
+Every AST node is wrapped in `Spanned<T>`, which pairs the node with its source location for use in diagnostic messages.
 
 ```rust
 struct Span {
@@ -210,8 +202,7 @@ fn compile_selector(sel: &Spanned<Selector>) -> Result<CompiledSelector, Compile
 
 ## Enums and Pattern Matching
 
-Rust enums carry data per variant — use them instead of stringly-typed
-discriminators or parallel boolean fields.
+Rust enums carry data per variant — use them instead of stringly-typed discriminators or parallel boolean fields.
 
 ```rust
 // Good — the variant IS the type information
@@ -228,10 +219,8 @@ struct PatternMatcher {
 }
 ```
 
-Pattern matching with `match` must be exhaustive — the compiler enforces
-that every variant is handled.
-Use `_` only when there is a genuine "everything else" case, never to
-suppress exhaustiveness warnings.
+Pattern matching with `match` must be exhaustive — the compiler enforces that every variant is handled.
+Use `_` only when there is a genuine "everything else" case, never to suppress exhaustiveness warnings.
 
 ```rust
 match matcher {
@@ -249,15 +238,11 @@ match matcher {
 The fragment model is designed to minimize allocation.
 Understanding the core ownership rules helps keep that property intact.
 
-- **Owned** (`String`, `Vec<T>`) — the value owns its memory; moving it
-  transfers ownership.
-- **Borrowed** (`&str`, `&[T]`) — a reference to memory owned elsewhere;
-  the borrow cannot outlive the owner.
+- **Owned** (`String`, `Vec<T>`) — the value owns its memory; moving it transfers ownership.
+- **Borrowed** (`&str`, `&[T]`) — a reference to memory owned elsewhere; the borrow cannot outlive the owner.
 
-In the fragment model, `Borrowed(LineRange)` fragments hold a `LineRange`
-(two `usize` indices) rather than a `&str` directly.
-This sidesteps lifetime complexity — the `Buffer` owns the string, and
-code that needs a `&str` slice calls into the buffer with the range.
+In the fragment model, `Borrowed(LineRange)` fragments hold a `LineRange` (two `usize` indices) rather than a `&str` directly.
+This sidesteps lifetime complexity — the `Buffer` owns the string, and code that needs a `&str` slice calls into the buffer with the range.
 
 ```rust
 // Getting a &str from a LineRange — no allocation
@@ -268,9 +253,7 @@ fn slice<'a>(&'a self, range: LineRange) -> &'a str {
 }
 ```
 
-If you find yourself calling `.to_string()` or `.to_owned()` in a hot path
-to resolve a lifetime error, stop and think about whether the ownership
-model needs to be adjusted instead.
+If you find yourself calling `.to_string()` or `.to_owned()` in a hot path to resolve a lifetime error, stop and think about whether the ownership model needs to be adjusted instead.
 
 ---
 
@@ -295,8 +278,7 @@ Use `module_name/mod.rs` when the module has its own submodules.
 ## Doc Comments
 
 Public items must have doc comments.
-`pub(crate)` items should have doc comments where the purpose is not
-immediately obvious from the name and type signature.
+`pub(crate)` items should have doc comments where the purpose is not immediately obvious from the name and type signature.
 
 ```rust
 /// A byte-offset range into a `Span` source string.
@@ -329,6 +311,5 @@ mod rd;
 mod chumsky;
 ```
 
-Do not use `#[cfg(feature = "...")]` outside of `parse/mod.rs` without a
-very good reason.
+Do not use `#[cfg(feature = "...")]` outside of `parse/mod.rs` without a very good reason.
 The feature flags exist solely to gate the two parser POC implementations.

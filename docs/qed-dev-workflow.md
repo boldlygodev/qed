@@ -55,8 +55,7 @@ cargo run -- -f path/to/script.qed path/to/file.txt
 echo -e "foo\nbar\nbaz" | cargo run -- 'at("bar") | qed:delete()'
 ```
 
-After `cargo build`, you can call `./target/debug/qed` directly to avoid the
-`cargo run` overhead on repeated invocations.
+After `cargo build`, you can call `./target/debug/qed` directly to avoid the `cargo run` overhead on repeated invocations.
 
 ---
 
@@ -139,8 +138,7 @@ Run them before every commit.
 
 ## Checking Without Building
 
-`cargo check` is much faster than `cargo build` — use it when you just
-want to verify the code compiles and types check out.
+`cargo check` is much faster than `cargo build` — use it when you just want to verify the code compiles and types check out.
 
 ```sh
 cargo check --workspace
@@ -172,8 +170,7 @@ After adding a dependency, run `cargo check` to confirm it resolves correctly.
 Rust error messages are verbose by design.
 A few habits make them easier to navigate:
 
-- **Start at the bottom of the error output** — `cargo` prints the most
-  specific error last, above the final `error: could not compile` line.
+- **Start at the bottom of the error output** — `cargo` prints the most specific error last, above the final `error: could not compile` line.
 - **Look for the `-->` line** — it gives the exact file and line number.
 - **`error[Exxxx]`** — the error code links to detailed documentation.
   Run `rustc --explain Exxxx` for a full explanation with examples.

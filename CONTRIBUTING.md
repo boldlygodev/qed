@@ -1,6 +1,6 @@
 # Contributing to qed
 
-> **Note:** qed is in alpha (Phase 6 compiler complete, ~50% of integration tests passing).
+> **Note:** qed is at v0.5.0 — all 12 build phases complete, 494 tests passing.
 > Design docs in `docs/` are the authoritative source for all decisions — read them before writing any code.
 
 ---
@@ -12,8 +12,7 @@
 | Rust stable | Compiler and Cargo       | `mise install` (see below) or [rustup](https://rustup.rs/) |
 | bash        | Integration test harness | Pre-installed on macOS/Linux                               |
 
-**Recommended:** use [mise](https://mise.jdx.dev/) — it reads `mise.toml` and
-installs the pinned Rust toolchain automatically.
+**Recommended:** use [mise](https://mise.jdx.dev/) — it reads `mise.toml` and installs the pinned Rust toolchain automatically.
 
 ```sh
 # From inside the repo
@@ -80,15 +79,15 @@ mise generate git-pre-commit --write
 This writes `.git/hooks/pre-commit` and wires it to `mise run pre-commit`.
 The hook is not committed to the repo — each contributor installs it once.
 
-See `docs/qed-rust-conventions.md` for the full list of conventions including
-visibility rules, error handling patterns, exhaustive matching, and newtypes.
+See `docs/qed-rust-conventions.md` for the full list of conventions,
+including visibility rules, error handling patterns, exhaustive matching, and newtypes.
 
 ---
 
 ## Key documents
 
-Read these before writing any code. They are the authoritative source for all
-design decisions.
+Read these before writing any code.
+They are the authoritative source for all design decisions.
 
 | Document                            | What it covers                                                      |
 | ----------------------------------- | ------------------------------------------------------------------- |
@@ -120,7 +119,7 @@ See `docs/qed-project-structure.md` for the full module breakdown.
 
 ---
 
-## Build phases
+## Build status
 
-Development follows a phased roadmap (`docs/qed-roadmap.md`). The current
-status and next steps are tracked in `.claude/CLAUDE.md` under **Current Phase**.
+All 12 development phases are complete.
+See `docs/qed-roadmap.md` for the full phase history.

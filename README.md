@@ -7,7 +7,9 @@
 
 A modern stream editor for source files and config files.
 
-> **Alpha 4 — Feature Complete.** All processors and selectors are implemented. APIs and behavior may change before 1.0.
+> **Alpha 5 — Release Polish Complete.**
+> All processors, selectors, and CLI flags are implemented.
+> APIs and behavior may change before 1.0.
 
 ---
 
@@ -308,8 +310,8 @@ from(func_start+) > to(func_end+) |
 
 ### `$EDITOR` integration
 
-`qed` can serve as `$EDITOR` for programs that open a file for
-non-interactive transformation — `git`, `cron`, `kubectl`, and others.
+`qed` can serve as `$EDITOR` for programs that open a file for non-interactive transformation —
+`git`, `cron`, `kubectl`, and others.
 
 ```sh
 #!/usr/bin/env qed --file
@@ -327,7 +329,7 @@ export EDITOR="qed --in-place --file ~/.config/qed/git-commit.qed"
 EDITOR="qed --in-place --file enforce-limits.qed" kubectl edit deployment myapp
 ```
 
-See [Language Reference](docs/language-reference.md) for more examples
+See [Language Reference](docs/language-reference.md) for more examples,
 including template rendering, log processing, and document manipulation.
 
 ---
@@ -351,5 +353,4 @@ Warnings do not affect the exit code.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites, build instructions,
-and the development workflow.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites, build instructions, and the development workflow.

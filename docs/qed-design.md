@@ -14,8 +14,7 @@ developed at Bell Labs in the 1960s and a direct predecessor of `ed` and `sed`.
 Naming a modern stream editor `qed` acknowledges that lineage without being derivative of `sed`.
 
 `qed` also carries the mathematical meaning of *quod erat demonstrandum* —
-"which was to be demonstrated" — an apt connotation for a tool that transforms text
-precisely and predictably.
+"which was to be demonstrated" — an apt connotation for a tool that transforms text precisely and predictably.
 
 Script files use the `.qed` extension:
 
@@ -81,8 +80,8 @@ Shell pipelines are the preferred mechanism for sequencing operations.
 Complex transformations that qed cannot express cleanly belong in external processors.
 
 AI-powered transformations are a natural use case via external processors.
-Tools like [`llm`](https://github.com/simonw/llm) receive the selected region as stdin
-and return transformed text as stdout — exactly the processor model `qed` is built around:
+Tools like [`llm`](https://github.com/simonw/llm) receive the selected region as stdin and return transformed text as stdout —
+exactly the processor model `qed` is built around:
 
 ```sh
 at(/^\/\/.*/) | llm "rewrite this comment more concisely"
@@ -142,8 +141,7 @@ The constraints of RE2 (no backreferences, limited lookahead/lookbehind) are int
 - **Boundary detection** — handled by `before` and `after` selectors
 - **Multiline matching** — expressed via regex flags (`(?s)`, `(?m)`) within the pattern itself
 
-Complex transformations that genuinely require backtracking regex are best handled by
-piping through an external tool (`perl`, `sd`, etc.) in the processor pipeline.
+Complex transformations that genuinely require backtracking regex are best handled by piping through an external tool (`perl`, `sd`, etc.) in the processor pipeline.
 
 ---
 
@@ -152,8 +150,7 @@ piping through an external tool (`perl`, `sd`, etc.) in the processor pipeline.
 Selectors identify regions of the input stream for transformation.
 All selectors are line-oriented — they always return whole lines.
 All selectors support labeled parameters.
-In the examples below, `pattern`, `p1`, `p2`, `section`, `subsection`, and `region`
-are named pattern references.
+In the examples below, `pattern`, `p1`, `p2`, `section`, `subsection`, and `region` are named pattern references.
 
 ### Operators
 
@@ -262,8 +259,8 @@ at(pattern, on_error:skip)      # no-match is silent, statement succeeds
 ### Handoff Model
 
 The processor receives the selected region as stdin by default.
-`qed:file()` is an internal processor that materializes the region to a temp file for processors
-that require seekable input:
+`qed:file()` is an internal processor that materializes the region to a temp file
+for processors that require seekable input:
 
 ```
 at(region) | command                                     # pass region as stdin, default
@@ -271,15 +268,14 @@ at(region) | qed:file() | command "${QED_FILE}"          # materialize; path via
 at(region) | qed:file() | command --input "${QED_FILE}"  # flag-based example
 ```
 
-When `qed:file()` is in the pipeline, qed materializes the selected region to a
-temp file and injects its path as `${QED_FILE}` into the environment of the
-downstream external command.
+When `qed:file()` is in the pipeline, qed materializes the selected region to a temp file
+and injects its path as `${QED_FILE}` into the environment of the downstream external command.
 `${QED_FILE}` can be referenced anywhere in the external command's argument list —
 as a positional argument, as a flag value, or embedded in an unquoted argument.
 `${QED_FILE}` refers to the most recently materialized file in the pipeline,
 consistent with left-to-right execution order.
-`${QED_FILE}` is only set when `qed:file()` has been invoked in the current
-pipeline — referencing it otherwise expands to empty string with a warning,
+`${QED_FILE}` is only set when `qed:file()` has been invoked in the current pipeline —
+referencing it otherwise expands to empty string with a warning,
 following the same rules as other unset env vars.
 
 `qed:file()` transforms the handoff mechanism, not the content.
@@ -322,8 +318,8 @@ at(region) | qed:replace(/(\d+)/, /$1 items/)             # regex match, templat
 at(region) | qed:replace("{{placeholder}}", processor)    # literal match, pipeline replacement
 ```
 
-The pipeline form runs the processor against the matched span and splices its stdout back
-in place of the match. The surrounding content always survives.
+The pipeline form runs the processor against the matched span and splices its stdout back in place of the match.
+The surrounding content always survives.
 
 ```
 at(region) | qed:substring(pattern)                       # narrow region to matched span, discard rest
@@ -343,8 +339,8 @@ at(region) | qed:number(start:1, width:4)                 # region-relative, ali
 ```
 
 **`qed:substring(pattern)`** narrows the selected region to exactly the matched span.
-The rest of the line is discarded — downstream processors in the chain operate on the
-substring alone. This is intentionally lossy; it does not break the pipeline contract.
+The rest of the line is discarded — downstream processors in the chain operate on the substring alone.
+This is intentionally lossy; it does not break the pipeline contract.
 
 Inversion — keeping everything *except* the match — is handled by composition:
 
@@ -461,9 +457,8 @@ at(region) | \replace(/foo/, "bar")       # bypass alias, PATH only
 A statement is either a named pattern definition, an alias definition,
 or a complete select-action expression.
 Statements are separated by `;` or newlines.
-Statements execute sequentially — each statement sees the output of the prior one,
-not the original input. This is consistent with how multiple `qed` invocations
-compose via shell pipelines.
+Statements execute sequentially — each statement sees the output of the prior one, not the original input.
+This is consistent with how multiple `qed` invocations compose via shell pipelines.
 Conflict resolution between overlapping regions follows last-declaration-wins.
 Overlapping regions are not recommended — when regions overlap behavior may be surprising.
 Prefer non-overlapping regions or split into separate invocations.
@@ -479,8 +474,7 @@ at(/bar/) | qed:replace(/x/, "y")                         # select-action
 ### Line Continuation
 
 Statements are not restricted to a single line.
-A newline does not end a statement when the line ends
-(ignoring trailing whitespace) with `>`, `|`, `||`, or `,`.
+A newline does not end a statement when the line ends (ignoring trailing whitespace) with `>`, `|`, `||`, or `,`.
 In the examples below, `pattern` and `p2` are named pattern references:
 
 ```
@@ -620,8 +614,8 @@ qed --dry-run -f transform.qed file.txt                        # preview changes
 ```
 
 `--dry-run` produces a unified diff on stdout.
-File paths in the `---`/`+++` header use fixed `a` / `b` placeholders regardless
-of whether input comes from a file or stdin.
+File paths in the `---`/`+++` header use fixed `a` / `b` placeholders
+regardless of whether input comes from a file or stdin.
 Timestamps are omitted from the header.
 This format is stable, machine-readable, and composable with diff viewers like `delta`:
 
@@ -638,8 +632,8 @@ such as `//go:generate` directives:
 //go:generate qed --output=generated.go -f transform.qed input.go
 ```
 
-`--in-place` modifies the input file directly using an atomic write — `qed` writes to a
-temp file and renames it on success. This enables `qed` to be used as `$EDITOR`:
+`--in-place` modifies the input file directly using an atomic write — `qed` writes to a temp file and renames it on success.
+This enables `qed` to be used as `$EDITOR`:
 
 ```sh
 export EDITOR="qed --in-place -f ~/.config/qed/transform.qed"
